@@ -6,6 +6,20 @@ sonuçların otomatik değerlendirilip onaylanmasını ve panik değer yönetimi
 > **Simülasyon.** Hastalar ve sonuçlar sentetiktir; cihazlar yerel sanal analizörlerdir.
 > Referans ve panik aralıkları temsilidir, klinik karar için kullanılamaz.
 
+## Ekran görüntüleri
+
+**Numune detayı**: panik potasyum, delta kontrolü aşılan glukoz, otomatik onaydan geçen testler ve zorunlu panik bildirimi formu
+
+![Numune detayı](docs/numune-detay.png)
+
+**Cihaz monitörü**: sanal analizörlerle ASTM hattındaki ham çerçeveler (`<STX>`, `<ACK>`, sağlama toplamı) ve arıza enjeksiyonu
+
+![Cihaz monitörü](docs/cihazlar.png)
+
+**Raporlar**: otomatik onay oranı, onaydan düşme nedenleri ve test bazında medyan/P90 TAT
+
+![Raporlar](docs/raporlar.png)
+
 ## Ne gösteriyor?
 
 | Konu | Uygulama |

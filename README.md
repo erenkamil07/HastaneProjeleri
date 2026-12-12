@@ -17,6 +17,16 @@ Türkiye sağlık BT ekosistemindeki (HBYS, MEDULA, e-Nabız, SUT, İTS, laborat
 
 Toplam **277 otomatik test**. Testler veritabanı gerektirmez.
 
+## Ekran görüntüleri
+
+| | |
+|---|---|
+| **MiniHBYS:** fatura ön denetimi, kural bazında kesinti riski<br>[![MiniHBYS fatura ön denetimi](MiniHBYS/docs/fatura.png)](MiniHBYS) | **MiniLBYS:** panik değer, delta kontrol ve otomatik onay<br>[![MiniLBYS numune detayı](MiniLBYS/docs/numune-detay.png)](MiniLBYS) |
+| **MiniStok:** tüketim hızına göre SKT riski ve transfer önerisi<br>[![MiniStok SKT risk paneli](MiniStok/docs/risk.png)](MiniStok) | **MiniRandevu:** randevu başına gelmeme olasılığı ve gerekçeleri<br>[![MiniRandevu günlük liste](MiniRandevu/docs/gunluk.png)](MiniRandevu) |
+| **MiniNobet:** sert kural ihlali olmayan, puanla dengelenmiş çizelge<br>[![MiniNobet nöbet çizelgesi](MiniNobet/docs/cizelge.png)](MiniNobet) | **MiniEpikriz:** cümlenin kaynak kayıtları vurgulanıyor<br>[![MiniEpikriz epikriz ekranı](MiniEpikriz/docs/epikriz.png)](MiniEpikriz) |
+
+Her projenin README'sinde daha fazla ekran görüntüsü var.
+
 ## Ortak teknoloji
 
 | Katman | Kullanılan |

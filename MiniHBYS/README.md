@@ -10,6 +10,20 @@ Projenin ayırt edici parçası **ön fatura kural motoru**: SGK incelemesinde k
 (endikasyonu yazılmamış tetkik, boş muayene notu, mükerrer işlem, cinsiyet/basamak uyumsuzluğu…) fatura kesilmeden yakalar,
 riskli tutarı hesaplar ve düzeltme önerisi verir.
 
+## Ekran görüntüleri
+
+**Fatura ön denetimi**: kural bazında kesinti riski ve en riskli başvurular
+
+![Fatura ön denetimi](docs/fatura.png)
+
+**e-Nabız gönderim kuyruğu (outbox)**: paket durumu, deneme sayısı ve SYS takip numaraları; mock servisler arayüzden çökertilebilir
+
+![e-Nabız gönderim kuyruğu (outbox)](docs/enabiz.png)
+
+**Yönetici paneli**: `rapor` şemasındaki view ve saklı yordamlardan okunan günlük özet
+
+![Yönetici paneli](docs/panel.png)
+
 ## Neden bu problem?
 
 - Özel hastanelerde SGK fatura kesinti oranı **%0,13–%1,72** arasında; kesintilerin **sayıca en sık nedeni dosyada endikasyon

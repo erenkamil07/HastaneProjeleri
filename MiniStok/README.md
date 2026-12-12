@@ -5,6 +5,16 @@ Odak noktası: **miadı dolan ürünü imhaya gitmeden önce yakalamak.**
 
 > Simülasyon: ürünler, GTIN'ler, lotlar ve hareketler sentetiktir. İTS'ye bildirim yapılmaz.
 
+## Ekran görüntüleri
+
+**SKT risk paneli**: tüketim hızına göre tahmini imha tutarı ve net kazançlı transfer önerisi
+
+![SKT risk paneli](docs/risk.png)
+
+**Parti bazında stok**: en yakın SKT üstte, İTS ve soğuk zincir işaretleri
+
+![Parti bazında stok](docs/stok.png)
+
 ## Öne çıkanlar
 
 - **İTS karekod (GS1 DataMatrix) ayrıştırıcı**:

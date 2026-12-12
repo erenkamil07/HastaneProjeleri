@@ -10,6 +10,20 @@ MiniEpikriz bu işi üç adımda ele alır:
 
 Taslağı iki üretici yazabilir. **Kural üreticisi** deterministiktir: aynı dosyadan her zaman aynı metni üretir ve API anahtarı gerektirmez. **Claude üreticisi** isteğe bağlıdır ve daha akıcı metin yazar. İkisinin çıktısı aynı doğrulayıcıdan geçer.
 
+## Ekran görüntüleri
+
+**Epikriz**: seçili cümlenin kaynak laboratuvar kayıtları sağda vurgulanıyor; hekim eklemesi turuncu çizgiyle işaretli
+
+![Epikriz](docs/epikriz.png)
+
+**Doğrulama**: kesin tanısı olmayan yatışta onay düğmesi kilitli
+
+![Doğrulama](docs/dogrulama.png)
+
+**Kalite raporları**: servislere göre epikriz durumu, doğrulama bulguları ve hekim düzenleme yükü
+
+![Kalite raporları](docs/raporlar.png)
+
 ## Teknoloji
 
 | Katman | Kullanılan |

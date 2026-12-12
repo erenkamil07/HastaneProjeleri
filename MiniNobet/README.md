@@ -8,6 +8,16 @@ Hastanelerde aylık nöbet listesi çoğu zaman Excel'de, elle hazırlanır. Bu 
 
 Çözücü (açgözlü başlangıç + benzetimli tavlama) harici bir kütüphane kullanmadan C# ile yazıldı.
 
+## Ekran görüntüleri
+
+**Yayındaki aylık çizelge**: sıfır sert kural ihlali, çözücünün ceza puanı düşüşü, kişi başı puan/hedef ve devreden bakiye
+
+![Yayındaki aylık çizelge](docs/cizelge.png)
+
+**Raporlar**: kişi bazında aylık puan, hedeften fark ve yıl içi kümülatif fark
+
+![Raporlar](docs/raporlar.png)
+
 ## Teknoloji
 
 | Katman | Kullanılan |

@@ -11,6 +11,16 @@ Bu proje harici bir ML kütüphanesi kullanmaz. Lojistik regresyon, değerlendir
 > **Etik çerçeve:** Model **yalnızca destek** ekler: hatırlatma SMS'i, telefonla arama, ek slot. Hiçbir hastanın randevusu riskinden dolayı kısıtlanmaz, geciktirilmez ya da reddedilmez.
 > **Cinsiyet bilerek modelde yok.** Raporlarda grup bazında kalibrasyon (yaş, mesafe, cinsiyet, poliklinik) ayrıca denetlenir.
 
+## Ekran görüntüleri
+
+**Günlük liste**: her randevu için gelmeme olasılığı ve modelin gerekçeleri
+
+![Günlük liste](docs/gunluk.png)
+
+**Model**: sürümler, zaman bazlı test AUC ve Brier, ROC eğrisi ve kalibrasyon
+
+![Model](docs/model.png)
+
 ## Teknoloji
 
 | Katman | Kullanılan |
