@@ -1,0 +1,24 @@
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+
+# Node / Vite
+node_modules/
+dist/
+*.local
+
+# Ortam ve kişisel ayarlar
+.env
+.env.*
+.claude/settings.local.json
+
+# İşletim sistemi
+Thumbs.db
+.DS_Store
+
+# Kişisel araştırma ve kariyer notları (yerelde kalır, depoya girmez)
+reports/
+research_notes/

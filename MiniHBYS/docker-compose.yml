@@ -1,0 +1,68 @@
+# MiniHBYS — yerel geliştirme ortamı
+#   docker compose up -d sqlserver          → sadece veritabanı (API'yi dotnet run ile çalıştırırken)
+#   docker compose --profile tam up -d --build → her şey (veritabanı + mock servisler + API + web)
+# Şifreler yalnızca yerel geliştirme içindir.
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: minihbys-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: "MiniHbys!Gelistirme2026"
+      TZ: "Europe/Istanbul"
+    ports:
+      - "14333:1433"
+    volumes:
+      - minihbys-sql:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  mock:
+    build:
+      context: .
+      dockerfile: src/MiniHBYS.MockServices/Dockerfile
+    container_name: minihbys-mock
+    environment:
+      # appsettings.json'daki "Urls" (localhost) ASPNETCORE_URLS'i ezer; önek olmadan veriyoruz ki konteyner dışına açılsın.
+      Urls: "http://+:5200"
+    ports:
+      - "5200:5200"
+    profiles: ["tam"]
+
+  api:
+    build:
+      context: .
+      dockerfile: src/MiniHBYS.Api/Dockerfile
+    container_name: minihbys-api
+    environment:
+      ASPNETCORE_URLS: "http://+:5100"
+      TZ: "Europe/Istanbul"
+      ConnectionStrings__Hbys: "Server=sqlserver,1433;Database=MiniHBYS;User Id=sa;Password=MiniHbys!Gelistirme2026;TrustServerCertificate=True"
+      Medula__Adres: "http://mock:5200/medula/HastaKabulIslemleri"
+      ENabiz__Adres: "http://mock:5200/enabiz/SYSServis"
+      # Demo anahtarı; gerçek kurulumda gizli kasadan/ortamdan verilmeli.
+      Jwt__Anahtar: "docker-demo-MiniHBYS-imza-anahtari-degistirin-2026"
+    ports:
+      - "5100:5100"
+    depends_on:
+      sqlserver: { condition: service_healthy }
+      mock: { condition: service_started }
+    profiles: ["tam"]
+
+  web:
+    build:
+      context: ./web
+    container_name: minihbys-web
+    ports:
+      - "8080:80"
+    depends_on: [api]
+    profiles: ["tam"]
+
+volumes:
+  minihbys-sql:

@@ -1,0 +1,71 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "minihbys-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "MiniHBYS/web",
+        "run",
+        "dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "minilbys-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "MiniLBYS/web",
+        "run",
+        "dev"
+      ],
+      "port": 5174
+    },
+    {
+      "name": "ministok-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "MiniStok/web",
+        "run",
+        "dev"
+      ],
+      "port": 5175
+    },
+    {
+      "name": "minirandevu-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "MiniRandevu/web",
+        "run",
+        "dev"
+      ],
+      "port": 5176
+    },
+    {
+      "name": "mininobet-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "MiniNobet/web",
+        "run",
+        "dev"
+      ],
+      "port": 5177
+    },
+    {
+      "name": "miniepikriz-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "MiniEpikriz/web",
+        "run",
+        "dev"
+      ],
+      "port": 5178
+    }
+  ]
+}
