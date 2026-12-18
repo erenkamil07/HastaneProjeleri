@@ -14,7 +14,7 @@ Türkiye sağlık BT ekosistemindeki (HBYS, MEDULA, e-Nabız, SUT, İTS, laborat
 | [**MiniRandevu**](MiniRandevu) | Poliklinikte gelmeyen hastaların boşa harcadığı slotlar | Sıfırdan yazılmış lojistik regresyon (IRLS), AUC/Brier/kalibrasyon, kontrollü ek randevu optimizasyonu. Etik çerçeve: model yalnızca destek ekler, kimsenin randevusunu kısıtlamaz | 46 |
 | [**MiniNobet**](MiniNobet) | Elle hazırlanan, kural kaçıran ve adaletsiz bulunan nöbet listeleri | Kısıt tabanlı çözücü (açgözlü + benzetimli tavlama), bağımsız kural denetçisi, puanla ölçülen ve aylar arasında devreden adalet bakiyesi, devir/takas akışı | 39 |
 | [**MiniEpikriz**](MiniEpikriz) | Taburcu epikrizinde yanlış sayı, unutulan ilaç, dosyada olmayan cümle | Her cümlesi kaynak kayda bağlı taslak, kural tabanlı doğrulayıcı, sürüm/onay/kilit akışı, isteğe bağlı Claude üreticisi (aynı doğrulamadan geçer) | 35 |
-| [**DozKalkan**](DozKalkan) | Yatak başında yanlış hastaya, yanlış dozda ya da iki kez verilen ilaç | Mobil (Expo) 5 Doğru kontrolü: bileklik QR + İTS karekod, yüksek riskli ilaçta HMAC imzalı çift onay QR'ı, çevrimdışı SQLite kuyruğu ve idempotent senkron, mükerrer doz karantinası, bayat order kilidi, SHA-256 zincirli kayıt; hekim/sorumlu hemşire web paneli | 93 |
+| [**DozKalkan**](DozKalkan) | Yatak başında yanlış hastaya, yanlış dozda ya da iki kez verilen ilaç | Telefon tarayıcısında 5 Doğru kontrolü (kamerayla bileklik QR + İTS karekod), yüksek riskli ilaçta HMAC imzalı çift onay QR'ı, çevrimdışı IndexedDB kuyruğu ve idempotent senkron, mükerrer doz karantinası, bayat order kilidi, SHA-256 zincirli kayıt; hekim/sorumlu hemşire web paneli | 93 |
 
 Toplam **370 otomatik test**. DozKalkan'ın 10 uçtan uca senaryo testi dışındakiler veritabanı gerektirmez (o 10 test SQL Server yoksa atlanır).
 
@@ -25,7 +25,7 @@ Toplam **370 otomatik test**. DozKalkan'ın 10 uçtan uca senaryo testi dışın
 | **MiniHBYS:** fatura ön denetimi, kural bazında kesinti riski<br>[![MiniHBYS fatura ön denetimi](MiniHBYS/docs/fatura.png)](MiniHBYS) | **MiniLBYS:** panik değer, delta kontrol ve otomatik onay<br>[![MiniLBYS numune detayı](MiniLBYS/docs/numune-detay.png)](MiniLBYS) |
 | **MiniStok:** tüketim hızına göre SKT riski ve transfer önerisi<br>[![MiniStok SKT risk paneli](MiniStok/docs/risk.png)](MiniStok) | **MiniRandevu:** randevu başına gelmeme olasılığı ve gerekçeleri<br>[![MiniRandevu günlük liste](MiniRandevu/docs/gunluk.png)](MiniRandevu) |
 | **MiniNobet:** sert kural ihlali olmayan, puanla dengelenmiş çizelge<br>[![MiniNobet nöbet çizelgesi](MiniNobet/docs/cizelge.png)](MiniNobet) | **MiniEpikriz:** cümlenin kaynak kayıtları vurgulanıyor<br>[![MiniEpikriz epikriz ekranı](MiniEpikriz/docs/epikriz.png)](MiniEpikriz) |
-| **DozKalkan:** çevrimdışı iki telefonun aynı dozu, ikincisi karantinada<br>[![DozKalkan mükerrer doz karantinası](DozKalkan/docs/mobil-karantina.png)](DozKalkan) | **DozKalkan:** 24 saatlik doz matrisi ve hash zinciri durumu<br>[![DozKalkan servis panosu](DozKalkan/docs/pano.png)](DozKalkan) |
+| **DozKalkan:** çevrimdışı kalan telefonun mükerrer dozu karantinada<br>[![DozKalkan mükerrer doz karantinası](DozKalkan/docs/mobil-karantina.png)](DozKalkan) | **DozKalkan:** 24 saatlik doz matrisi ve hash zinciri durumu<br>[![DozKalkan servis panosu](DozKalkan/docs/pano.png)](DozKalkan) |
 
 Her projenin README'sinde daha fazla ekran görüntüsü var.
 
@@ -36,7 +36,7 @@ Her projenin README'sinde daha fazla ekran görüntüsü var.
 | API | .NET 10 (ASP.NET Core Minimal API), EF Core 10, saklı yordamlar için Dapper |
 | Veritabanı | SQL Server: şemalara ayrılmış tablolar, CHECK kısıtları, filtrelenmiş benzersiz indeksler, rowversion ile iyimser eşzamanlılık; `rapor` şemasında view ve saklı yordamlar (pencere fonksiyonları, `PERCENTILE_CONT`) |
 | Güvenlik | JWT, rol ve birim/servis bazlı yetki; varsayılan olarak her uç giriş ister |
-| Arayüz | React 19, TypeScript, Vite; grafikler kütüphanesiz, el yapımı SVG. DozKalkan'da ayrıca Expo (React Native) mobil uygulama |
+| Arayüz | React 19, TypeScript, Vite; grafikler kütüphanesiz, el yapımı SVG. DozKalkan'da telefon tarayıcısı için kamera ile barkod okuma (BarcodeDetector / zxing-wasm) ve IndexedDB çevrimdışı kuyruk |
 | Test | xUnit + `WebApplicationFactory` (uçtan uca API testleri dahil) |
 
 Projeler harici ML, optimizasyon ya da kural motoru kütüphanesi kullanmaz; model, çözücü ve kural motorları C# ile yazıldı.

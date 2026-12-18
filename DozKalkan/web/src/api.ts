@@ -1,9 +1,11 @@
 // DozKalkan panel API istemcisi ve tipler. Enum'lar sunucudan metin olarak gelir.
 
+import { kv } from './profil'
+
 export type Rol = 'Hemsire' | 'Hekim' | 'Sorumlu'
 export const DEMO_SIFRE = 'Demo123!'
 
-export interface Oturum { token: string; bitis: string; id: number; kullaniciAdi: string; adSoyad: string; rol: Rol }
+export interface Oturum { token: string; bitis: string; id: number; kullaniciAdi: string; adSoyad: string; rol: Rol; onayAnahtari: string | null }
 export interface DozSatiri {
   id: number; orderId: number; hastaId: number; ilac: string; yuksekRiskli: boolean; doz: number; dozBirim: string; yol: string
   orderSurum: number; planlanan: string; durum: 'Bekliyor' | 'Uygulandi' | 'Iptal'; zamanDurumu: string; uygulayan: string | null; uygulamaZamani: string | null
@@ -53,21 +55,18 @@ export class ApiHatasi extends Error {
   }
 }
 
-// ---------- Oturum ----------
-const ANAHTAR = 'dozkalkan-panel-oturum'
+// ---------- Oturum (hemşire uygulamasıyla ortak, profil başına) ----------
 export function oturumAl(): Oturum | null {
-  const ham = sessionStorage.getItem(ANAHTAR)
-  if (!ham) return null
-  const o = JSON.parse(ham) as Oturum
-  if (new Date(o.bitis) <= new Date()) { sessionStorage.removeItem(ANAHTAR); return null }
+  const o = kv.json<Oturum>('oturum')
+  if (o && new Date(o.bitis) <= new Date()) { kv.sil('oturum'); return null }
   return o
 }
 export async function girisYap(kullaniciAdi: string): Promise<Oturum> {
   const o = await api<Oturum>('/api/auth/giris', { method: 'POST', body: { kullaniciAdi, sifre: DEMO_SIFRE } })
-  sessionStorage.setItem(ANAHTAR, JSON.stringify(o))
+  kv.yaz('oturum', JSON.stringify(o))
   return o
 }
-export const cikisYap = () => sessionStorage.removeItem(ANAHTAR)
+export const cikisYap = () => kv.sil('oturum')
 
 export async function api<T>(yol: string, secenek: { method?: string; body?: unknown } = {}): Promise<T> {
   const o = oturumAl()

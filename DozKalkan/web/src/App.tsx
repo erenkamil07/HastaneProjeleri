@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { PROFIL } from './profil'
 import { api, cikisYap, girisYap, oturumAl, saatSn, type Oturum, type Pano, type Zincir } from './api'
+import HemsireUygulamasi from './hemsire/Uygulama'
 import { Ikon, type IkonAdi } from './ikon'
 import EtiketSayfasi from './sayfalar/Etiketler'
 import IncelemeSayfasi from './sayfalar/Inceleme'
@@ -13,16 +15,19 @@ const SAYFALAR: { k: Sayfa; ad: string; ikon: IkonAdi }[] = [
   { k: 'inceleme', ad: 'İnceleme Kuyruğu', ikon: 'inceleme' },
   { k: 'etiketler', ad: 'Etiket Basımı', ikon: 'etiket' },
 ]
-const ROL_ADI: Record<string, string> = { Hekim: 'HEKİM', Sorumlu: 'SORUMLU HEMŞİRE', Hemsire: 'HEMŞİRE · İZLEYİCİ' }
+const ROL_ADI: Record<string, string> = { Hekim: 'HEKİM', Sorumlu: 'SORUMLU HEMŞİRE' }
 
 export default function App() {
   const [oturum, setOturum] = useState<Oturum | null>(oturumAl)
+  const cik = () => { cikisYap(); setOturum(null); history.replaceState(null, '', location.pathname + location.search) }
   if (!oturum) return <Giris onGiris={setOturum} />
-  return <Kabuk oturum={oturum} onCikis={() => { cikisYap(); setOturum(null) }} />
+  // Hemşire yatak başında telefondan çalışır; hekim ve sorumlu hemşire masaüstü panelini kullanır.
+  if (oturum.rol === 'Hemsire') return <HemsireUygulamasi oturum={oturum} onCikis={cik} />
+  return <Kabuk oturum={oturum} onCikis={cik} />
 }
 
 function Kabuk({ oturum, onCikis }: { oturum: Oturum; onCikis: () => void }) {
-  const [sayfa, setSayfa] = useState<Sayfa>(() => (location.hash.slice(1) as Sayfa) || (oturum.rol === 'Hekim' ? 'orderlar' : 'pano'))
+  const [sayfa, setSayfa] = useState<Sayfa>(() => (SAYFALAR.find((x) => x.k === location.hash.slice(1))?.k as Sayfa) || (oturum.rol === 'Hekim' ? 'orderlar' : 'pano'))
   const [pano, setPano] = useState<Pano | null>(null)
   const [zincir, setZincir] = useState<Zincir | null>(null)
   const [sonYoklama, setSonYoklama] = useState<string | null>(null)
@@ -102,11 +107,13 @@ function Kabuk({ oturum, onCikis }: { oturum: Oturum; onCikis: () => void }) {
 const KULLANICILAR = [
   { ad: 'murat', adSoyad: 'Dr. Murat Öztürk', rol: 'HEKİM · ORDER YAZAR' },
   { ad: 'sevgi', adSoyad: 'Sevgi Yıldız', rol: 'SORUMLU HEMŞİRE · İNCELEME' },
-  { ad: 'elif', adSoyad: 'Elif Aydın', rol: 'HEMŞİRE · İZLEYİCİ' },
+  { ad: 'elif', adSoyad: 'Elif Aydın', rol: 'HEMŞİRE · YATAK BAŞI (TELEFON)' },
+  { ad: 'burak', adSoyad: 'Burak Koç', rol: 'HEMŞİRE · ÇİFT ONAY (TELEFON)' },
 ]
 
 function Giris({ onGiris }: { onGiris: (o: Oturum) => void }) {
-  const [secili, setSecili] = useState('murat')
+  // ?profil=2 ile açılan ikinci sekme varsayılan olarak ikinci hemşireyi seçer.
+  const [secili, setSecili] = useState(() => ({ '1': 'elif', '2': 'burak', panel: 'sevgi' } as Record<string, string>)[PROFIL] ?? 'murat')
   const [hata, setHata] = useState<string | null>(null)
   const [bekle, setBekle] = useState(false)
   const gir = async () => {
@@ -118,7 +125,7 @@ function Giris({ onGiris }: { onGiris: (o: Oturum) => void }) {
       <div className="giris-kutu">
         <div style={{ padding: '26px 20px 18px' }}>
           <div className="ray-logo" style={{ padding: 0, height: 'auto', border: 0, fontSize: 24 }}><Ikon ad="kalkan" boy={22} renk="var(--imza)" />Doz<b>Kalkan</b></div>
-          <div className="ikincil" style={{ fontSize: 13, marginTop: 8 }}>Servis paneli · hekim order'ları, inceleme kuyruğu, etiket basımı</div>
+          <div className="ikincil" style={{ fontSize: 13, marginTop: 8 }}>Yatak başı kapalı döngü ilaç uygulama · hemşire telefonu ve servis paneli</div>
         </div>
         <div className="etiket" style={{ padding: '0 20px 8px' }}>Demo kullanıcı</div>
         {KULLANICILAR.map((k) => (

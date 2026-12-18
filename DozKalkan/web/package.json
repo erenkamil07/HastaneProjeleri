@@ -5,12 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:telefon": "vite --mode telefon --host",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --no-warnings test/alan.test.ts"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.2",
     "@fontsource/jetbrains-mono": "^5.3.1",
+    "@noble/hashes": "^2.5.1",
+    "barcode-detector": "^3.2.6",
     "bwip-js": "^4.11.4",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
@@ -21,6 +25,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"

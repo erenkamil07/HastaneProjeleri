@@ -1,15 +1,15 @@
 # DozKalkan — Yatak başı kapalı döngü ilaç uygulama: 5 Doğru, çevrimdışı kuyruk, mükerrer doz karantinası
 
-Hemşirenin telefonla hasta bilekliğini ve ilaç kutusunun karekodunu okutup ilacı **doğru hastaya, doğru ilacı, doğru dozda, doğru yoldan, doğru zamanda** verdiğini doğrulayan bir mobil uygulama; yanında hekim, sorumlu hemşire ve etiket basımı için bir web paneli.
+Hemşirenin telefonla hasta bilekliğini ve ilaç kutusunun karekodunu okutup ilacı **doğru hastaya, doğru ilacı, doğru dozda, doğru yoldan, doğru zamanda** verdiğini doğrulayan bir web uygulaması. Hemşire ekranları telefonun tarayıcısında açılır (kurulum yok, kamera ile okutma); hekim, sorumlu hemşire ve etiket basımı aynı uygulamanın masaüstü panelindedir. Giriş yapan kullanıcının rolü hangi ekranın açılacağını belirler.
 Odak noktası: **hatalı dozu kayda geçmeden önce durdurmak** — Wi-Fi'ın koptuğu koridorda bile.
 
 > Simülasyon: hastalar, ilaçlar, GTIN'ler ve lotlar sentetiktir. HBYS, İTS veya e-Nabız'a bağlanılmaz. Klinik eşikler temsilidir.
 
 ## Ekran görüntüleri
 
-**Mükerrer doz karantinası**: iki telefon aynı dozu çevrimdışıyken uyguladı; internet gelince ikincisi karantinaya düştü
+**Mükerrer doz karantinası**: Elif çevrimdışıyken dozu uyguladı, bu arada Burak aynı dozu verdi; internet gelince Elif'in kaydı karantinaya düştü
 
-| Telefon (Burak) | Panel: inceleme kuyruğu |
+| Telefon (Elif) | Panel: inceleme kuyruğu |
 |---|---|
 | ![Mükerrer doz karantinası](docs/mobil-karantina.png) | ![İnceleme kuyruğunda iki kayıt yan yana](docs/inceleme.png) |
 
@@ -45,7 +45,7 @@ Odak noktası: **hatalı dozu kayda geçmeden önce durdurmak** — Wi-Fi'ın ko
   - İmza HMAC-SHA256, anahtar oturumla gelir. Kendi QR'ınız ve ekran görüntüsü (süresi geçmiş dilim) geçmez.
   - Aynı test vektörü C# ve TypeScript testlerinde birebir doğrulanır.
 - **Çevrimdışı kuyruk ve idempotent senkron**:
-  - Her olay önce cihazdaki SQLite kuyruğuna yazılır (UUIDv7 kimlik + cihaz sıra numarası), sonra gönderilir.
+  - Her olay önce tarayıcının IndexedDB kuyruğuna yazılır (UUIDv7 kimlik + cihaz sıra numarası), sonra gönderilir. Sayfa kapansa da olay kaybolmaz.
   - Aynı olayı tekrar göndermek aynı sonucu döner; yabancı içerikle aynı kimlik 409'dur.
 - **Mükerrer doz karantinası**:
   - Bir doz için yalnız bir kabul edilen uygulama olabilir: filtrelenmiş benzersiz indeks (`UX_Uygulama_TekKabul`).
@@ -93,9 +93,12 @@ DozKalkan/
 │  ├─ Veri/                 Varlıklar, DbContext, migration, saate göre planlanan başlangıç verisi
 │  └─ Uclar/                HTTP uçları + IslemHatasi → ProblemDetails
 ├─ tests/DozKalkan.Tests    xUnit — 85 test (10'u gerçek SQL Server'da uçtan uca senaryo)
-├─ mobile/                  Expo SDK 58 · React Native · expo-router · expo-camera · expo-sqlite — 8 test
-│  └─ src/alan/             Karekod, 5 Doğru, onay QR: C# motorunun TypeScript karşılığı
-└─ web/                     React 19 + TypeScript + Vite: pano, orderlar, inceleme, etiket basımı
+└─ web/                     React 19 + TypeScript + Vite — tek uygulama, rol bazlı iki arayüz · 8 test
+   ├─ src/hemsire/          Telefon ekranları: servis, tara, hasta, uygula, senkron, onay QR
+   │  ├─ alan/              Karekod, 5 Doğru, onay QR: C# motorunun TypeScript karşılığı
+   │  ├─ depo/              IndexedDB kuyruğu, cihaz kimliği, UUIDv7
+   │  └─ bilesen/           Kamera vizörü (BarcodeDetector, yoksa zxing-wasm), kontrol şeritleri, engel ekranı
+   └─ src/sayfalar/         Panel: pano, orderlar, inceleme, etiket basımı
 ```
 
 Görsel dil ("Klinik Telemetri & Donanım Kilidi": koyu zemin, kart yerine bordür, tabular rakamlar, sekizgen engel ekranı) Gemini ile birlikte tasarlandı.
@@ -114,32 +117,29 @@ cd web; npm install; npm run dev
 ```
 
 ```powershell
-cd mobile; npm install; npx expo start
-```
-
-```powershell
 dotnet test DozKalkan.sln
 ```
 
 ```powershell
-cd mobile; npm test
+cd web; npm test
 ```
 
-- API: http://localhost:5800 (telefondan erişilsin diye `0.0.0.0`'a bağlanır).
-- Panel: http://localhost:5179 (API'ye `/api` vekili ile bağlanır).
-- Telefon: Expo Go ile QR'ı okutun; giriş ekranında sunucu adresini bilgisayarın yerel IP'si yapın. Tarayıcıda denemek için `npx expo start --web` (kamera yerine "Simüle barkod" listesi çıkar; iki sekme iki telefon gibi davranır).
+- API: http://localhost:5800. Uygulama: http://localhost:5179 (API'ye `/api` vekili ile bağlanır).
+- Hemşire olarak girilince telefon ekranı açılır; masaüstünde 430 px'lik bir cihaz çerçevesinde görünür. Kamera yoksa "Simüle barkod" listesi aynı yoldan okutur.
+- **İki telefon tek bilgisayarda:** her sekme `?profil=` ile kendi oturumunu ve kuyruğunu tutar. `http://localhost:5179/?profil=1` (Elif), `?profil=2` (Burak), `?profil=panel` (Sevgi / Murat). Onay QR'ı yan sekmeden okutma listesine kendiliğinden düşer.
+- **Gerçek telefonla:** `cd web; npm run dev:telefon` sunucuyu yerel ağa HTTPS ile açar (tarayıcılar kamerayı yalnızca HTTPS'te verir). Telefonda `https://<bilgisayarın IP'si>:5179` adresini açın, öz imzalı sertifika uyarısını geçin. Android Chrome yerleşik barkod okuyucuyu kullanır; iPhone Safari'de zxing (WebAssembly) devreye girer.
 - Gerçek telefonla okutmak için panelden **Etiket basımı** sayfasını yazdırın.
 
 ## Demo senaryosu (5 dakika)
 
-1. Telefonda **elif** ile girin. Servis listesinde her hastanın sıradaki dozu ve geri sayımı var.
+1. `?profil=1` sekmesinde **elif** ile girin. Servis listesinde her hastanın sıradaki dozu ve geri sayımı var.
 2. **Fatma Demir** → metamizol: bilekliği ve kutuyu okutun. Hasta adımında **ALERJİ** engeli çıkar, devam düğmesi yoktur.
-3. **Ayşe Yılmaz** → insülin (yüksek riskli): şeritler sırayla açılır, gerekçe ve çift onay ister.
-   - İkinci sekmede **burak** ile girip *Onay QR* sekmesini açın; QR Elif'in listesine düşer.
+3. **Ayşe Yılmaz** → insülin (yüksek riskli): şeritler sırayla açılır, çift onay ister.
+   - İkinci sekmede (`?profil=2`) **burak** ile girip *Onay QR* sekmesini açın; QR Elif'in okutma listesine düşer.
    - Okutun, **basılı tutun** (650 ms) → **MÜHÜRLENDİ**, zincir özetiyle.
 4. İki telefonda da *Senkron* → **uçak modu** açın. İkisi de **Mehmet Kaya** metoprolol dozunu uygulasın (ikisi de yerelde mühürlenir, kuyrukta bekler).
    - Önce Elif'in, sonra Burak'ın uçak modunu kapatın: Elif'inki kabul, Burak'ınki **KARANTİNA · MÜKERRER DOZ**.
-5. Panelde **sevgi** ile girin: telemetri şeridinde KARANTİNA: 1. *İnceleme kuyruğu*nda iki kayıt yan yana; karar seçip mühürleyerek kapatın.
+5. `?profil=panel` sekmesinde **sevgi** ile girin: telemetri şeridinde KARANTİNA: 1. *İnceleme kuyruğu*nda iki kayıt yan yana; karar seçip mühürleyerek kapatın.
 6. Telefonda bir dozu kontrol ekranına kadar getirin. Panelde **murat** ile aynı order'ın dozunu değiştirip yayınlayın → telefon 3 sn içinde **ORDER DEĞİŞTİ**.
 7. Demo saatleri kaydıysa sevgi ile **Demo sıfırla**: dozlar şimdiki saate göre yeniden planlanır.
 
@@ -148,6 +148,6 @@ cd mobile; npm test
 - Order'ı hekim panelden yalnız değiştirir/iptal eder; yeni order yazma ve ilaç-ilaç etkileşimi kapsam dışıdır.
 - Alerji kontrolü etken madde adı eşleşmesidir; çapraz duyarlılık (ör. penisilin → sefalosporin) yoktur.
 - Doz kontrolü order dozu ile kutu kuvvetini karşılaştırır; kiloya göre doz ve infüzyon hızı yoktur.
-- Onay QR anahtarı oturumla telefona gelir; gerçek kurulumda cihaz anahtarı güvenli donanımda (Keystore/Secure Enclave) tutulmalıdır.
+- Onay QR anahtarı oturumla tarayıcıya gelir ve yerel depoda durur; gerçek kurulumda anahtar MDM ile yönetilen cihazda, donanım destekli depoda (WebAuthn / platform anahtarı) tutulmalıdır.
 - Canlı güncelleme SignalR yerine bilinçli olarak polling'dir (telefonda 3 sn, panelde 5 sn).
 - Bileklik `DKH:{protokol}` biçimli düz QR'dır; HBYS'nin gerçek bileklik standardı kurumdan kuruma değişir.

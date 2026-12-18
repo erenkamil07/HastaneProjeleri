@@ -24,7 +24,7 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
     .Configure<TokenServisi>((o, ts) => { o.MapInboundClaims = false; o.TokenValidationParameters = ts.Parametreler(); });
 builder.Services.AddAuthorization(Politikalar.Ekle);
 
-// Web paneli ve Expo web önizlemesi için. Telefondaki uygulama tarayıcı olmadığından CORS'a takılmaz.
+// Vite sunucusu /api'yi vekillediği için tarayıcı aynı kaynaktan konuşur; bu kural API'ye doğrudan erişim için.
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .WithOrigins(builder.Configuration.GetSection("Cors:Kaynaklar").Get<string[]>() ?? [])
     .AllowAnyHeader().AllowAnyMethod()));
