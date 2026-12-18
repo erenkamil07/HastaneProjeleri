@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "DozKalkan",
+    "slug": "dozkalkan",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "dozkalkan",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B0F17",
+    "ios": { "supportsTablet": false, "bundleIdentifier": "dev.dozkalkan.app" },
+    "android": {
+      "package": "dev.dozkalkan.app",
+      "adaptiveIcon": { "backgroundColor": "#0B0F17", "foregroundImage": "./assets/images/android-icon-foreground.png" },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": { "output": "single", "favicon": "./assets/images/favicon.png" },
+    "plugins": [
+      "expo-router",
+      ["expo-camera", { "cameraPermission": "DozKalkan, hasta bilekliğini ve ilaç karekodunu okutmak için kamerayı kullanır.", "recordAudioAndroid": false }],
+      "expo-sqlite",
+      "expo-secure-store",
+      ["expo-splash-screen", { "backgroundColor": "#0B0F17", "image": "./assets/images/splash-icon.png", "imageWidth": 76 }]
+    ],
+    "experiments": { "typedRoutes": true, "reactCompiler": true }
+  }
+}
